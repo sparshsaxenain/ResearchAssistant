@@ -205,6 +205,25 @@ Validated cloud responses are cached, transient failures are retried, and per-sy
 
 The default is a **five-question pilot** with seed `42`. Synthetic labels need human review, relevance labels may miss other valid passages, and using the same cloud model for question generation and judging may introduce bias. The `reviewed` flag is reported but does not exclude unreviewed questions automatically. A pilot run does not establish that one system is generally superior.
 
+### Evaluation results (saved pilot run)
+
+The saved outputs in [`answer_evaluation.ipynb`](answer_evaluation.ipynb) report the following results for run `a30484d95f02f068`. These are recorded notebook results, not a newly executed benchmark.
+
+- **Corpus:** 16 PDFs, producing 1,659 text chunks.
+- **Evaluation set:** 5 synthetic questions; all 5 completed successfully across all three systems (15 evaluated answers).
+- **Models:** `gemma4:e4b` for answer generation and `gemma4:31b-cloud` for question generation and judging.
+- **Review status:** 0 of 5 questions human-reviewed. Each system produced 5 scored answers with citations.
+
+| System | Recall@5 | MRR | Faithfulness (judge) | Citation correctness (judge) |
+| --- | ---: | ---: | ---: | ---: |
+| Basic Vector RAG | 80% | 0.80 | 100% | 100% |
+| Hybrid RAG | 100% | 0.87 | 100% | 100% |
+| Hybrid + Reranker | 100% | 0.90 | 100% | 100% |
+
+In this pilot, hybrid retrieval increased Recall@5 by **20 percentage points** over vector-only retrieval. Reranking retained 100% Recall@5 and increased MRR from **0.87 to 0.90** (rounded). For question `Q002`, hybrid search recovered the labeled evidence at rank 3 after vector search missed it in the top five; reranking moved it to rank 1. Reranking also moved `Q001`'s labeled evidence from rank 1 to rank 2, so the aggregate gain includes a per-question tradeoff.
+
+The 100% faithfulness and citation scores are the cloud judge's assessments on this small, unreviewed sample; they do not establish perfect answer accuracy. Retrieval metrics track labeled evidence, while the judge evaluates the supplied context, so their scores can differ. Broader claims require a larger, human-reviewed benchmark.
+
 ### Run the benchmark
 
 1. Complete the application setup and keep the local Ollama answer model available.
